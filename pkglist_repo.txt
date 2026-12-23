@@ -59,7 +59,6 @@ sddm
 slurp
 smartmontools
 snapper
-steam
 sudo
 tmux
 ttf-dejavu

@@ -43,7 +43,13 @@ sed -i 's|^plugins=.*|plugins=(git zsh-autosuggestions zsh-syntax-highlighting)|
 # Set DOTFILES_REPO to your repo URL, or put the dotfiles in $DOTFILES_DIR already.
 #   DOTFILES_REPO=https://github.com/you/dotfiles.git ./setup.sh
 # =====================================================================
-DOTFILES_DIR="${DOTFILES_DIR:-$HOME/dotfiles}"
+SCRIPT_REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+DEFAULT_DOTFILES_DIR="$HOME/dotfiles"
+if [ -f "$SCRIPT_REPO_DIR/alias.zsh" ] || [ -f "$SCRIPT_REPO_DIR/functions.zsh" ]; then
+  DEFAULT_DOTFILES_DIR="$SCRIPT_REPO_DIR"
+fi
+
+DOTFILES_DIR="${DOTFILES_DIR:-$DEFAULT_DOTFILES_DIR}"
 DOTFILES_REPO="${DOTFILES_REPO:-}"
 CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
 
@@ -84,16 +90,17 @@ for name in alacritty fuzzel hypr; do
   ln -s "$src" "$dest"
 done
 
-# --- zsh aliases + functions: source them from ~/.zshrc (added once, marker-guarded) ---
-if ! grep -q '# >>> dotfiles zsh >>>' "$HOME/.zshrc"; then
-  cat >> "$HOME/.zshrc" <<EOF
+# --- zsh aliases + functions: source them from ~/.zshrc ---
+if grep -q '# >>> dotfiles zsh >>>' "$HOME/.zshrc"; then
+  sed -i '/# >>> dotfiles zsh >>>/,/# <<< dotfiles zsh <<</d' "$HOME/.zshrc"
+fi
+cat >> "$HOME/.zshrc" <<EOF
 
 # >>> dotfiles zsh >>>
 [ -f "$DOTFILES_DIR/alias.zsh" ] && source "$DOTFILES_DIR/alias.zsh"
 [ -f "$DOTFILES_DIR/functions.zsh" ] && source "$DOTFILES_DIR/functions.zsh"
 # <<< dotfiles zsh <<<
 EOF
-fi
 
 # scripts/ is made executable but NOT run (setup_tracking.sh: run it yourself if you want it)
 [ -d "$DOTFILES_DIR/scripts" ] && chmod +x "$DOTFILES_DIR"/scripts/*.sh
